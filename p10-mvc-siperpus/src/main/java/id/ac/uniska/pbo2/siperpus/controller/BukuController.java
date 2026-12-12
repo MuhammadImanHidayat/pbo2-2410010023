@@ -5,6 +5,7 @@
 package id.ac.uniska.pbo2.siperpus.controller;
 
 import id.ac.uniska.pbo2.siperpus.dao.BukuDao;
+import id.ac.uniska.pbo2.siperpus.dao.DataAksesException;
 import id.ac.uniska.pbo2.siperpus.model.Buku;
 import id.ac.uniska.pbo2.siperpus.view.PanelBuku;
 import java.util.List;
@@ -21,12 +22,24 @@ public class BukuController {
     public BukuController(BukuDao dao, PanelBuku view) {
         this.dao = dao;
         this.view = view;
-        view.getTambahButton().addActionListener(e -> tambah());
-        view.getUbahButton().addActionListener(e -> ubah());
-        view.getHapusButton().addActionListener(e -> hapus());
-        view.getCariButton().addActionListener(e -> muatData());
-        view.getCariField().addActionListener(e -> muatData());
-        muatData();
+
+        view.getTambahButton().addActionListener(e -> jalankan(this::tambah));
+        view.getUbahButton().addActionListener(e -> jalankan(this::ubah));
+        view.getHapusButton().addActionListener(e -> jalankan(this::hapus));
+        view.getCariButton().addActionListener(e -> jalankan(this::muatData));
+        view.getCariField().addActionListener(e -> jalankan(this::muatData));
+
+        jalankan(this::muatData);
+    }
+
+    /** Menjalankan aksi dan mengubah kegagalan database menjadi pesan untuk pengguna. */
+    private void jalankan(Runnable aksi) {
+        try {
+            aksi.run();
+        } catch (DataAksesException e) {
+            String detail = e.getCause() == null ? "" : "\n\nDetail: " + e.getCause().getMessage();
+            view.tampilkanKesalahan(e.getMessage() + detail);
+        }
     }
 
     /** Mengambil data dari DAO lalu meminta view menampilkannya. */

@@ -5,6 +5,9 @@
     <artifactId>p04-layout-manager</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
+    <modules>
+        <module>p12-dao-jdbc-siperpus</module>
+    </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
@@ -17,4 +20,5 @@
             <version>3.5.4</version>
         </dependency>
     </dependencies>
+    <name>&lt;partially loaded Maven project&gt;</name>
 </project>
