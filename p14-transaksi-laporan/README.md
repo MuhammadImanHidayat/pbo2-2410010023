@@ -1,68 +1,55 @@
-# P12 - Integrasi GUI dan Database dengan DAO
+# p14-transaksi-laporan
 
-**Nama** : Muhammad Iman Hidayat
-**NIM**  : 2410010023
-**Mata Kuliah** : Pemrograman Berbasis Objek 2 (TIF1508)
+Tugas 14 Pemrograman Berbasis Objek 2: Transaksi, Laporan, dan Uji Kegunaan
 
-![Hasil eksperimen 2](screenshot/eksperimen2.png)
+Nama: Muhammad Iman Hidayat
+NPM: 2410010023
 
-## Deskripsi
+## Eksperimen Praktikum 6
 
-Proyek SiPerpus pada Pertemuan 10 yang menyimpan data buku di memori (`BukuDaoMemori`)
-dikembangkan agar menyimpan data di MySQL melalui `BukuDaoJdbc`. Lapisan view dan controller
-tidak diubah, hanya baris pembuatan DAO di `AplikasiBuku` yang diganti.
+### 1. IS NULL diganti = NULL
+Tabel "buku yang belum dikembalikan" menjadi kosong tanpa pesan error.
+Perbandingan dengan NULL memakai `=` tidak pernah bernilai benar, sehingga
+tidak ada baris yang lolos. Untuk memeriksa NULL harus memakai `IS NULL`.
 
-## Cara Menjalankan
+### 2. Meminjam sampai empat kali
+Peminjaman keempat ditolak dengan pesan bahwa anggota sudah meminjam 3 buku
+dan harus mengembalikan salah satu buku terlebih dahulu. Pesan dibuat oleh
+`PeminjamanService` melalui `AturanPeminjamanException`, lalu ditampilkan
+lewat `PeminjamanController`.
 
-1. Aktifkan MySQL di Laragon dan pastikan database `pbo2_perpustakaan` sudah dibuat.
-2. Salin `config.example.properties` menjadi `config.properties`, lalu sesuaikan isinya.
-3. Jalankan `AplikasiBuku.java` melalui Apache NetBeans.
+### 3. Pengembalian setelah jatuh tempo
+Denda dihitung Rp1.000 per hari keterlambatan. `PeminjamanService` menambah
+stok buku di database. Saat tab Buku dibuka, event `stateChanged` di
+`JendelaUtama` memanggil `segarkan` sehingga data buku dimuat ulang tanpa
+menekan tombol.
 
-## Jawaban Eksperimen Praktikum 6
+## Eksperimen Tugas 2
 
-### Eksperimen 1: Tambah buku, tutup aplikasi, lalu jalankan lagi
+### 1. Status Terlambat
+Hasil dapat berbeda pada hari lain karena jatuh tempo dibandingkan dengan
+tanggal hari ini. Buku yang belum dikembalikan baru dianggap terlambat
+setelah jatuh temponya lewat, dan hilang dari daftar ini setelah
+dikembalikan.
 
-Buku yang saya tambahkan **tetap ada** setelah aplikasi ditutup dan dijalankan ulang.
-Hal ini terjadi karena data disimpan permanen di tabel `buku` pada MySQL. Pada aplikasi
-Pertemuan 10, data disimpan di `List` dalam memori sehingga hilang setiap aplikasi ditutup
-dan kembali ke data contoh.
+### 2. SUM pada kolom Denda
+Kolom Denda dapat dijumlahkan dengan rumus SUM karena diekspor sebagai angka
+(misalnya 3000), bukan teks "Rp3.000".
 
-### Eksperimen 2: Menghapus buku PBO-001
+### 3. Cetak ke PDF
+Judul laporan beserta rentang tanggal tampil di bagian atas, dan nomor
+halaman tampil di bagian bawah.
 
-Penghapusan **ditolak** dan muncul pesan "Buku tidak dapat dihapus karena sudah memiliki
-riwayat peminjaman." Penolakan berasal dari **foreign key** di MySQL, karena buku PBO-001
-sudah dipakai oleh tabel peminjaman. MySQL melempar `SQLIntegrityConstraintViolationException`,
-lalu `BukuDaoJdbc.hapus()` menangkapnya dan membungkusnya menjadi `DataAksesException`
-dengan pesan yang mudah dipahami. Pesan tersebut ditulis di `BukuDaoJdbc` dan ditampilkan
-kepada pengguna oleh `BukuController` melalui method `jalankan()` dan `view.tampilkanKesalahan()`.
+## Test Results
 
-### Eksperimen 3: MySQL dimatikan, lalu klik Cari
+39 test lulus.
 
-Muncul kotak pesan **"Data buku gagal dibaca."** disertai detail penyebab
-(`Communications link failure`). Aplikasi **tidak berhenti** (tidak crash).
-`SQLException` dari JDBC dibungkus menjadi `DataAksesException` di `BukuDaoJdbc`, lalu
-ditangkap oleh `jalankan()` di controller dan diubah menjadi pesan untuk pengguna.
-Setelah itu MySQL saya aktifkan kembali.
+![Test Lulus](test-lulus.png)
 
-### Eksperimen 4: UPDATE lewat HeidiSQL, lalu klik Cari
+![Test Results](test-results.png)
 
-Judul buku GIT-001 di tabel aplikasi **langsung berubah** menjadi "Pro Git Edisi 2".
-Alasannya, setiap tombol Cari memanggil `muatData()` yang menjalankan `SELECT` baru ke
-database. Aplikasi tidak menyimpan salinan data, sehingga database menjadi satu-satunya
-sumber data dan setiap perubahan di database langsung terlihat. Judul kemudian saya
-kembalikan seperti semula.
-
-### Eksperimen 5: Kembali ke `BukuDaoMemori.denganContoh()`
-
-Aplikasi **tetap berjalan** walaupun MySQL dimatikan. Hal ini karena `BukuDaoMemori`
-menyimpan data di `List` dalam memori dan tidak mengakses database sama sekali.
-Eksperimen ini membuktikan bahwa view dan controller hanya bergantung pada interface
-`BukuDao`, sehingga implementasinya dapat diganti tanpa mengubah kelas lain.
-Setelah percobaan, kode saya kembalikan menjadi `new BukuDaoJdbc()`.
 
 ## Deklarasi Penggunaan AI
 
-Saya menggunakan **Claude** untuk membantu memahami alur kode DAO dan JDBC,
-serta menelusuri kesalahan yang muncul saat menjalankan proyek (misalnya konfigurasi
-`pom.xml` dan lokasi `config.properties`). Seluruh kode saya jalankan, uji, dan eksperimennya
-saya amati sendiri.
+Saya memakai Claude (Anthropic) untuk panduan langkah pengerjaan, sebagian
+besar kode Java, dan perbaikan error.
